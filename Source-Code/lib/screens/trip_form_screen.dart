@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
 import '../models/trip.dart';
+import '../services/packing_generator.dart';
+import 'trip_checklist_screen.dart';
 
 class TripFormScreen extends StatefulWidget {
   const TripFormScreen({super.key, this.initialTrip});
@@ -103,35 +105,63 @@ class _TripFormScreenState extends State<TripFormScreen> {
     return '$y-$m-$d';
   }
 
-  void _submit() {
+  Trip? _buildValidatedTrip({required bool generateItems}) {
     final formValid = _formKey.currentState?.validate() ?? false;
     final datesValid = !_endDate.isBefore(_startDate);
     setState(() {
       _dateError = datesValid ? null : 'End date cannot be before start date.';
     });
-    if (!formValid || !datesValid) return;
+    if (!formValid || !datesValid) return null;
 
     final resolvedType = _tripType == 'Custom'
         ? _customTypeController.text.trim()
         : _tripType;
-
+    final finalType = resolvedType.isEmpty ? 'Custom' : resolvedType;
     final now = DateTime.now();
-    final trip = Trip(
+    final durationDays = _endDate.difference(_startDate).inDays + 1;
+    final baseItems = widget.initialTrip?.items ?? const [];
+
+    final items = generateItems
+        ? PackingGenerator.generate(
+            tripType: finalType,
+            durationDays: durationDays,
+            weather: _weather,
+            travelers: _travelers,
+            existingItems: baseItems,
+          )
+        : baseItems;
+
+    return Trip(
       id: widget.initialTrip?.id ?? 'trip_${now.microsecondsSinceEpoch}',
       name: _nameController.text.trim(),
       destination: _destinationController.text.trim(),
       startDate: _startDate,
       endDate: _endDate,
-      tripType: resolvedType.isEmpty ? 'Custom' : resolvedType,
+      tripType: finalType,
       weather: _weather,
       travelers: _travelers,
       notes: _notesController.text.trim(),
-      items: widget.initialTrip?.items ?? const [],
+      items: items,
       isArchived: widget.initialTrip?.isArchived ?? false,
       createdAt: widget.initialTrip?.createdAt ?? now,
       updatedAt: now,
     );
+  }
+
+  void _submit() {
+    final trip = _buildValidatedTrip(generateItems: false);
+    if (trip == null) return;
     Navigator.of(context).pop(trip);
+  }
+
+  void _generateAndOpen() {
+    final trip = _buildValidatedTrip(generateItems: true);
+    if (trip == null) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => TripChecklistScreen(trip: trip),
+      ),
+    );
   }
 
   @override
@@ -327,6 +357,12 @@ class _TripFormScreenState extends State<TripFormScreen> {
               ),
               const SizedBox(height: 22),
               FilledButton.icon(
+                onPressed: _generateAndOpen,
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: const Text('Generate packing list'),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
                 onPressed: _submit,
                 icon: Icon(isEditing ? Icons.save_outlined : Icons.check),
                 label: Text(isEditing ? 'Save changes' : 'Create trip'),
