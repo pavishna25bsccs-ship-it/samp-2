@@ -13,17 +13,10 @@ class TripFormScreen extends StatefulWidget {
 }
 
 class _TripFormScreenState extends State<TripFormScreen> {
-  static const weatherOptions = <String>[
-    'Sunny',
-    'Moderate',
-    'Rainy',
-    'Cold',
-    'Humid',
-  ];
-
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _destinationController;
+  late final TextEditingController _customTypeController;
   late final TextEditingController _notesController;
 
   late DateTime _startDate;
@@ -43,8 +36,17 @@ class _TripFormScreenState extends State<TripFormScreen> {
     _notesController = TextEditingController(text: t?.notes ?? '');
     _startDate = t?.startDate ?? today;
     _endDate = t?.endDate ?? today.add(const Duration(days: 2));
-    _tripType = t?.tripType ?? AppConstants.tripTypes.first;
-    _weather = t?.weather ?? 'Moderate';
+
+    final initialType = t?.tripType ?? 'Weekend';
+    final isPreset = AppConstants.tripTypes.contains(initialType);
+    _tripType = isPreset ? initialType : 'Custom';
+    _customTypeController =
+        TextEditingController(text: isPreset ? '' : initialType);
+
+    final validWeather = AppConstants.weatherOptions.any(
+      (w) => w.label == (t?.weather ?? ''),
+    );
+    _weather = validWeather ? t!.weather : 'Mild';
     _travelers = t?.travelers ?? 1;
   }
 
@@ -52,11 +54,26 @@ class _TripFormScreenState extends State<TripFormScreen> {
   void dispose() {
     _nameController.dispose();
     _destinationController.dispose();
+    _customTypeController.dispose();
     _notesController.dispose();
     super.dispose();
   }
 
   int get _durationDays => _endDate.difference(_startDate).inDays + 1;
+
+  IconData _tripTypeIcon(String type) => switch (type) {
+        'Weekend' => Icons.weekend_outlined,
+        'Trekking' => Icons.terrain_outlined,
+        'Business' => Icons.business_center_outlined,
+        _ => Icons.tune_outlined,
+      };
+
+  IconData _weatherIcon(String label) => switch (label) {
+        'Hot' => Icons.wb_sunny_outlined,
+        'Cold' => Icons.ac_unit_outlined,
+        'Rainy' => Icons.umbrella_outlined,
+        _ => Icons.cloud_outlined,
+      };
 
   Future<void> _pickDate({required bool isStart}) async {
     final initial = isStart ? _startDate : _endDate;
@@ -90,10 +107,13 @@ class _TripFormScreenState extends State<TripFormScreen> {
     final formValid = _formKey.currentState?.validate() ?? false;
     final datesValid = !_endDate.isBefore(_startDate);
     setState(() {
-      _dateError =
-          datesValid ? null : 'End date cannot be before start date.';
+      _dateError = datesValid ? null : 'End date cannot be before start date.';
     });
     if (!formValid || !datesValid) return;
+
+    final resolvedType = _tripType == 'Custom'
+        ? _customTypeController.text.trim()
+        : _tripType;
 
     final now = DateTime.now();
     final trip = Trip(
@@ -102,7 +122,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
       destination: _destinationController.text.trim(),
       startDate: _startDate,
       endDate: _endDate,
-      tripType: _tripType,
+      tripType: resolvedType.isEmpty ? 'Custom' : resolvedType,
       weather: _weather,
       travelers: _travelers,
       notes: _notesController.text.trim(),
@@ -209,6 +229,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
                 children: AppConstants.tripTypes
                     .map(
                       (type) => ChoiceChip(
+                        avatar: Icon(_tripTypeIcon(type), size: 18),
                         label: Text(type),
                         selected: _tripType == type,
                         onSelected: (_) => setState(() => _tripType = type),
@@ -216,23 +237,58 @@ class _TripFormScreenState extends State<TripFormScreen> {
                     )
                     .toList(),
               ),
+              if (_tripType == 'Custom') ...[
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _customTypeController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    labelText: 'Custom trip type',
+                    hintText: 'e.g. Festival, Road trip',
+                    prefixIcon: Icon(Icons.edit_outlined),
+                  ),
+                  validator: (value) {
+                    if (_tripType != 'Custom') return null;
+                    if ((value?.trim() ?? '').isEmpty) {
+                      return 'Please enter a custom trip type.';
+                    }
+                    return null;
+                  },
+                ),
+              ],
               const SizedBox(height: 18),
               Text('Expected weather', style: textTheme.titleMedium),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: weatherOptions
-                    .map(
-                      (w) => ChoiceChip(
-                        label: Text(w),
-                        selected: _weather == w,
-                        onSelected: (_) => setState(() => _weather = w),
+              ...AppConstants.weatherOptions.map((option) {
+                final selected = _weather == option.label;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Card(
+                    color: selected ? colors.primaryContainer : null,
+                    child: ListTile(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
                       ),
-                    )
-                    .toList(),
-              ),
-              const SizedBox(height: 18),
+                      leading: Icon(
+                        _weatherIcon(option.label),
+                        color: selected ? colors.primary : colors.onSurfaceVariant,
+                      ),
+                      title: Text(
+                        option.label,
+                        style: textTheme.titleMedium?.copyWith(
+                          color: selected ? colors.onPrimaryContainer : null,
+                        ),
+                      ),
+                      subtitle: Text(option.description),
+                      trailing: selected
+                          ? Icon(Icons.check_circle, color: colors.primary)
+                          : const Icon(Icons.circle_outlined),
+                      onTap: () => setState(() => _weather = option.label),
+                    ),
+                  ),
+                );
+              }),
+              const SizedBox(height: 10),
               Card(
                 child: Padding(
                   padding:
