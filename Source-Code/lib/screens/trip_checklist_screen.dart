@@ -32,6 +32,18 @@ class _TripChecklistScreenState extends State<TripChecklistScreen> {
     widget.onTripChanged?.call(_trip);
   }
 
+  void _updateQuantity(PackingItem item, int delta) {
+    final nextQty = item.quantity + delta;
+    if (nextQty < 1) return;
+    final updated = _trip.items
+        .map(
+          (i) => i.id == item.id ? i.copyWith(quantity: nextQty) : i,
+        )
+        .toList();
+    setState(() => _trip = _trip.copyWith(items: updated));
+    widget.onTripChanged?.call(_trip);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -117,14 +129,44 @@ class _TripChecklistScreenState extends State<TripChecklistScreen> {
                                           : null,
                                     ),
                                   ),
-                                  subtitle: Text('Qty: ${item.quantity}'),
-                                  secondary: item.isEssential
-                                      ? Icon(
+                                  subtitle: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text('Qty: ${item.quantity}'),
+                                      if (item.isEssential) ...[
+                                        const SizedBox(width: 6),
+                                        Icon(
                                           Icons.star,
-                                          size: 18,
+                                          size: 16,
                                           color: colors.secondary,
-                                        )
-                                      : null,
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                  secondary: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        tooltip: 'Decrease quantity',
+                                        onPressed: item.quantity > 1
+                                            ? () => _updateQuantity(item, -1)
+                                            : null,
+                                        icon: const Icon(
+                                          Icons.remove_circle_outline,
+                                          size: 20,
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Increase quantity',
+                                        onPressed: () =>
+                                            _updateQuantity(item, 1),
+                                        icon: const Icon(
+                                          Icons.add_circle_outline,
+                                          size: 20,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               )
                               .toList(),
