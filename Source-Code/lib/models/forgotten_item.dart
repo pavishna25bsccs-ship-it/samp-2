@@ -4,12 +4,16 @@ class ForgottenItem {
     required this.tripId,
     required this.name,
     required this.category,
+    this.tripType = 'Weekend',
+    this.destination = '',
+    DateTime? forgottenDate,
     this.quantity = 1,
     this.isResolved = false,
     this.notes = '',
     DateTime? createdAt,
     DateTime? updatedAt,
-  })  : createdAt = createdAt ?? DateTime.now(),
+  })  : forgottenDate = forgottenDate ?? createdAt ?? DateTime.now(),
+        createdAt = createdAt ?? DateTime.now(),
         updatedAt = updatedAt ?? DateTime.now() {
     validate();
   }
@@ -18,6 +22,9 @@ class ForgottenItem {
   final String tripId;
   final String name;
   final String category;
+  final String tripType;
+  final String destination;
+  final DateTime forgottenDate;
   final int quantity;
   final bool isResolved;
   final String notes;
@@ -63,6 +70,9 @@ class ForgottenItem {
     String? tripId,
     String? name,
     String? category,
+    String? tripType,
+    String? destination,
+    DateTime? forgottenDate,
     int? quantity,
     bool? isResolved,
     String? notes,
@@ -74,6 +84,9 @@ class ForgottenItem {
       tripId: tripId ?? this.tripId,
       name: name ?? this.name,
       category: category ?? this.category,
+      tripType: tripType ?? this.tripType,
+      destination: destination ?? this.destination,
+      forgottenDate: forgottenDate ?? this.forgottenDate,
       quantity: quantity ?? this.quantity,
       isResolved: isResolved ?? this.isResolved,
       notes: notes ?? this.notes,
@@ -87,6 +100,9 @@ class ForgottenItem {
         'tripId': tripId,
         'name': name,
         'category': category,
+        'tripType': tripType,
+        'destination': destination,
+        'forgottenDate': forgottenDate.toIso8601String(),
         'quantity': quantity,
         'isResolved': isResolved,
         'notes': notes,
@@ -99,6 +115,11 @@ class ForgottenItem {
         tripId: json['tripId'] as String,
         name: json['name'] as String,
         category: json['category'] as String,
+        tripType: json['tripType'] as String? ?? 'Weekend',
+        destination: json['destination'] as String? ?? '',
+        forgottenDate: json['forgottenDate'] != null
+            ? DateTime.parse(json['forgottenDate'] as String)
+            : null,
         quantity: (json['quantity'] as num?)?.toInt() ?? 1,
         isResolved: json['isResolved'] as bool? ?? false,
         notes: json['notes'] as String? ?? '',
