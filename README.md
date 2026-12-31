@@ -1,137 +1,95 @@
-# <App Name>
+# PackSmart
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
+> **Platform:** Android & Web (Flutter, 100% Offline-First)  
+> **Package ID:** `com.example.packsmart`  
+> **Latest Version:** `v1.0.0`  
+> **Status:** Complete & Verified (0 analysis issues, 32/32 tests passing)
 
 ---
 
 ## Description
 
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
-
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
-
----
-
-## Outcome
-
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
-
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
-
----
-
-## Technology Used
-
-| Category | Technology / Tool |
-|---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` |
-| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
+**PackSmart** is a modern, offline-first travel packing checklist application built with Flutter and Material 3. It helps travelers organize trips, automatically generate personalized packing lists based on trip type, duration, and weather, track packing progress in real time, reuse packing templates, and learn from past trips by logging and recommending forgotten items — all stored locally on-device with no account, no internet connection, and no unnecessary permissions.
 
 ---
 
 ## Key Features
 
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
+- **Splash Screen & Home Dashboard:** Branded launch screen and overview displaying overall packing progress, saved trips, packed vs. pending counts, and quick shortcuts (`Create trip`, `Saved lists`, `Forgotten`).
+- **Create & Edit Trips:** Input trip name, destination, travel dates with live duration calculation and date validation, traveler count, notes, preset/custom trip types (`Weekend`, `Trekking`, `Business`, `Custom`), and rich weather options (`Hot`, `Cold`, `Rainy`, `Mild`).
+- **Offline Rule-Based Packing Generator:** Automatically builds deduplicated packing lists scaled by trip duration while keeping one-time essentials (chargers, first aid kit, ID) at quantity `1` and merging duplicates case-insensitively.
+- **Categorized Checklists:** Organizes items across 7 categories (`Clothing`, `Toiletries`, `Documents`, `Electronics`, `Medicines`, `First Aid`, `Travel Essentials`) with checkboxes, inline positive-only quantity controls (`>= 1`), add/edit/rename/delete (with Undo), live search, category/status filters, remaining counts, and confirmation-guarded checklist reset.
+- **Editable Packing Templates:** Built-in `Weekend Getaway`, `Trekking Adventure`, and `Business Trip` templates stored locally via `shared_preferences` and extensible with custom templates.
+- **Manual Forgotten Items & Smart Recommendations:** Manually log forgotten items after trips (never assuming unchecked items were forgotten). When creating similar trips, PackSmart suggests them with a **"Forgot last time"** label and **Include** / **Dismiss** options while preventing duplicates.
+- **Travel Overview & Privacy-Safe Sharing:** Displays trip details and packing progress with a formatted share summary that excludes private trip/item notes by default.
+- **Settings & On-Device Privacy:** App information, clear privacy guarantees (no accounts, no internet, no extra permissions), and confirmation-guarded local data deletion.
 
 ---
 
-## Screenshots
+## Sequence of Coding
 
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
-
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
+1. **Audit & Planning:** Repository inspection, conflict resolution, `.gitignore` cleanup, and 25-stage `IMPLEMENTATION_PLAN.md`.
+2. **Project Configuration & Theme:** Configured `Source-Code/` in-place as `packsmart` with Material 3 light/dark travel-inspired theme (`oceanTeal`, `sunsetAmber`, `coastalSage`).
+3. **Data Models & Validation:** Built `Trip`, `PackingItem`, `ForgottenItem`, and `PackingTemplate` with unique IDs, validation, timestamps, and JSON serialization.
+4. **Offline Persistence & Templates:** Implemented `LocalStorageService`, `DefaultTemplates`, and auto-saving `PackSmartController`.
+5. **Core Screens & Generators:** Built `SplashScreen`, `DashboardScreen`, `TripFormScreen`, `PackingGenerator`, `TripChecklistScreen`, `ForgottenItemsScreen`, `ForgottenRecommender`, `TravelOverviewScreen`, `PackingShareService`, and `SettingsScreen`.
+6. **Automated Testing & Verification:** Verified all 16 trip-type × weather combinations, duplicate merging, offline CRUD persistence across restarts, search/filter/reset UI, privacy-safe sharing, and validation rules.
 
 ---
 
-## Latest Release & APK
+## Technical Aspects
 
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
-
----
-
-## Project Structure
-
-```text
-.
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
-├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
-```
+| Category | Technology / Choice |
+| :--- | :--- |
+| **Framework & Language** | Flutter `3.50.4` (stable), Dart `3.14.4` |
+| **UI & Design** | Material 3 (`ColorScheme.fromSeed`, light & dark themes, responsive cards, 48px accessible targets) |
+| **State Management** | `ChangeNotifier` (`PackSmartController`) |
+| **Local Storage** | `shared_preferences` (`^2.5.3`) with JSON serialization |
+| **Sharing & Privacy** | `PackingShareService` (clipboard formatted summary, private notes off by default) |
+| **Testing & Quality** | `flutter_test`, `flutter analyze` (`flutter_lints ^6.0.0`) |
+| **Version Control** | Git (`main` branch, commit-progression workflow) |
 
 ---
 
-## Getting Started (How to Run)
+## Outcomes
+
+- **Fully Functional Offline App:** Works end-to-end without accounts, backend servers, or internet access.
+- **Verified Quality:** `flutter analyze` reports **0 issues**, and `flutter test` passes **32/32 automated unit and widget tests**.
+- **Clean Architecture:** Organized into `core/`, `models/`, `providers/`, `screens/`, `services/`, `theme/`, `utils/`, and `widgets/` inside `Source-Code/lib/`.
+
+---
+
+## Workflow
+
+1. **Create Trip** → Choose destination, dates (auto-duration), trip type (`Weekend` / `Trekking` / `Business` / `Custom`), and weather (`Hot` / `Cold` / `Rainy` / `Mild`).
+2. **Generate Packing List** → Review personalized, deduplicated checklist grouped into 7 categories.
+3. **Pack & Track** → Toggle checkboxes, adjust quantities, search/filter items, and monitor real-time completion progress.
+4. **Log Forgotten Items** → Manually record anything missed after a trip to receive **"Forgot last time"** recommendations on future similar trips.
+5. **Share & Manage** → Copy/share a privacy-safe summary or manage/reset local data in **Settings & privacy**.
+
+---
+
+## Setup & Installation
 
 ### Prerequisites
-- Flutter SDK (latest stable)
-- Android Studio / Android SDK & JDK (for Android builds)
+- Flutter SDK (`3.50.4` stable or compatible) & Dart (`>=3.14.3`)
+- Android SDK & JDK 17 (for Android builds)
 - Git
 
 ### Run Locally
 ```bash
-# 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
+git clone https://github.com/pavishna25bsccs-ship-it/samp-2.git
+cd samp-2/Source-Code
+flutter pub get
+flutter run
+```
 
-# 2. Install Flutter dependencies
+### Verify Quality
+```bash
 cd Source-Code
 flutter pub get
-
-# 3. Run the app
-flutter run
+flutter analyze
+flutter test
 ```
 
 ### Build Release APK
@@ -139,29 +97,19 @@ flutter run
 cd Source-Code
 flutter build apk --release
 ```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
 
 ---
 
-## Testing & Verification
+## Future Enhancements
 
-| Check | Command | Result |
-|---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
-
----
-
-## Limitations & Future Scope
-
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
+- Native OS share sheet integration (`share_plus`) alongside clipboard copy.
+- Export/import encrypted local backup files (JSON).
+- Custom app icon (`assets/icon.png` + `flutter_launcher_icons`).
+- Local departure reminder notifications (optional, opt-in).
+- Multi-currency / luggage weight estimator.
 
 ---
 
 ## Changelog
 
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).
+Full change history and test verification results are documented in [CHANGELOG.md](CHANGELOG.md).
