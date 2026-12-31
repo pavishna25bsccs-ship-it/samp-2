@@ -1,11 +1,11 @@
 {
-    "name": "rainwater_calculator",
-    "short_name": "rainwater_calculator",
+    "name": "PackSmart",
+    "short_name": "PackSmart",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0E7490",
+    "theme_color": "#0E7490",
+    "description": "PackSmart — offline-first travel packing checklist app.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
