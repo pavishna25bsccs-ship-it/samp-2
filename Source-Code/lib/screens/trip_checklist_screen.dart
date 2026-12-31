@@ -21,10 +21,55 @@ class TripChecklistScreen extends StatefulWidget {
 
 class _TripChecklistScreenState extends State<TripChecklistScreen> {
   late Trip _trip = widget.trip;
+  String _searchQuery = '';
+  String _selectedCategory = 'All';
+  String _statusFilter = 'All';
 
   void _commitItems(List<PackingItem> items) {
     setState(() => _trip = _trip.copyWith(items: items));
     widget.onTripChanged?.call(_trip);
+  }
+
+  Future<void> _confirmResetChecklist() async {
+    if (_trip.packedCount == 0) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset checklist?'),
+        content: const Text(
+          'This will mark all packed items as unpacked. Your items and quantities will be kept.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    _commitItems(
+      _trip.items.map((i) => i.copyWith(isPacked: false)).toList(),
+    );
+  }
+
+  bool _matchesFilters(PackingItem item) {
+    final query = _searchQuery.trim().toLowerCase();
+    final matchesQuery = query.isEmpty ||
+        item.name.toLowerCase().contains(query) ||
+        item.notes.toLowerCase().contains(query);
+    final matchesCategory =
+        _selectedCategory == 'All' || item.category == _selectedCategory;
+    final matchesStatus = switch (_statusFilter) {
+      'Packed' => item.isPacked,
+      'Unpacked' => !item.isPacked,
+      _ => true,
+    };
+    return matchesQuery && matchesCategory && matchesStatus;
   }
 
   void _toggleItem(PackingItem item) {
@@ -182,9 +227,21 @@ class _TripChecklistScreenState extends State<TripChecklistScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final percent = (_trip.progress * 100).round();
+    final remaining = _trip.totalCount - _trip.packedCount;
+    final filteredItems = _trip.items.where(_matchesFilters).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(_trip.name)),
+      appBar: AppBar(
+        title: Text(_trip.name),
+        actions: [
+          if (_trip.packedCount > 0)
+            IconButton(
+              tooltip: 'Reset checklist',
+              onPressed: _confirmResetChecklist,
+              icon: const Icon(Icons.restart_alt),
+            ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showItemDialog(),
         icon: const Icon(Icons.add),
@@ -223,7 +280,7 @@ class _TripChecklistScreenState extends State<TripChecklistScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '${_trip.packedCount} of ${_trip.totalCount} items packed',
+                      '${_trip.packedCount} packed · $remaining remaining (${_trip.totalCount} total)',
                       style: textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -232,16 +289,66 @@ class _TripChecklistScreenState extends State<TripChecklistScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 12),
+            TextField(
+              onChanged: (value) => setState(() => _searchQuery = value),
+              decoration: const InputDecoration(
+                hintText: 'Search packing items...',
+                prefixIcon: Icon(Icons.search),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: ['All', 'Unpacked', 'Packed']
+                    .map(
+                      (status) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(status),
+                          selected: _statusFilter == status,
+                          onSelected: (_) =>
+                              setState(() => _statusFilter = status),
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: ['All', ...AppConstants.categories]
+                    .map(
+                      (cat) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: FilterChip(
+                          label: Text(cat),
+                          selected: _selectedCategory == cat,
+                          onSelected: (_) =>
+                              setState(() => _selectedCategory = cat),
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
             const SizedBox(height: 16),
-            if (_trip.items.isEmpty)
-              const EmptyState(
+            if (filteredItems.isEmpty)
+              EmptyState(
                 icon: Icons.checklist_outlined,
-                title: 'Checklist is empty',
-                subtitle: 'Tap "Add item" to organize items by category.',
+                title: _trip.items.isEmpty
+                    ? 'Checklist is empty'
+                    : 'No matching items',
+                subtitle: _trip.items.isEmpty
+                    ? 'Tap "Add item" to organize items by category.'
+                    : 'Try adjusting your search or filter chips.',
               )
             else
               ...AppConstants.categories.map((category) {
-                final items = _trip.items
+                final items = filteredItems
                     .where((item) => item.category == category)
                     .toList();
                 if (items.isEmpty) return const SizedBox.shrink();
