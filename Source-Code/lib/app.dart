@@ -2,9 +2,9 @@
 
 import 'core/constants.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/forgotten_items_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
-import 'screens/templates_screen.dart';
 import 'screens/trips_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -27,12 +27,12 @@ class _PackSmartAppState extends State<PackSmartApp> {
     final destinations = <Widget>[
       DashboardScreen(
         onOpenTrips: () => setState(() => _selectedIndex = 1),
-        onOpenTemplates: () => setState(() => _selectedIndex = 2),
+        onOpenTemplates: () => setState(() => _selectedIndex = 1),
         onCreateTrip: () => setState(() => _selectedIndex = 1),
-        onOpenForgotten: () => setState(() => _selectedIndex = 1),
+        onOpenForgotten: () => setState(() => _selectedIndex = 2),
       ),
       const TripsScreen(),
-      const TemplatesScreen(),
+      const ForgottenItemsScreen(),
       const SettingsScreen(),
     ];
 
@@ -61,12 +61,12 @@ class _PackSmartAppState extends State<PackSmartApp> {
                   NavigationDestination(
                     icon: Icon(Icons.luggage_outlined),
                     selectedIcon: Icon(Icons.luggage),
-                    label: 'Trips',
+                    label: 'Saved trips',
                   ),
                   NavigationDestination(
-                    icon: Icon(Icons.checklist_outlined),
-                    selectedIcon: Icon(Icons.checklist),
-                    label: 'Templates',
+                    icon: Icon(Icons.warning_amber_outlined),
+                    selectedIcon: Icon(Icons.warning_amber_rounded),
+                    label: 'Forgotten',
                   ),
                   NavigationDestination(
                     icon: Icon(Icons.settings_outlined),

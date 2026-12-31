@@ -4,10 +4,11 @@ abstract final class AppConstants {
   static const categories = <String>[
     'Clothing',
     'Toiletries',
-    'Electronics',
     'Documents',
-    'Health',
-    'Misc',
+    'Electronics',
+    'Medicines',
+    'First Aid',
+    'Travel Essentials',
   ];
 
   static const tripTypes = <String>[

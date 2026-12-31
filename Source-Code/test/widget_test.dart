@@ -10,8 +10,7 @@ void main() {
     expect(find.text('Packed'), findsOneWidget);
     expect(find.text('Pending'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Trips'), findsOneWidget);
-    expect(find.text('Templates'), findsOneWidget);
+    expect(find.text('Forgotten'), findsWidgets);
     expect(find.text('Settings'), findsOneWidget);
   });
 
